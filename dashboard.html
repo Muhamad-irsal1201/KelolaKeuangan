@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Keuangan Modern</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-3d@latest/dist/chartjs-chart-3d.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+          <!-- MOBILE HEADER -->
+<div class="mobile-header">
+    <div class="mobile-user">
+        <i class="fas fa-user-circle"></i>
+        <span id="usernameMobile">User</span>
+    </div>
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fas fa-bars"></i>
+    </button>
+</div>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>Keuangan Modern</h2>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <h3 id="usernameDisplay">User</h3>
+                    <p>Pengguna Aktif</p>
+                </div>
+            </div>
+            <nav class="menu">
+                <a href="#" class="menu-item active" data-target="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="menu-item" data-target="pemasukan">
+                    <i class="fas fa-money-bill-wave"></i> Pemasukan
+                </a>
+                <a href="#" class="menu-item" data-target="pengeluaran">
+                    <i class="fas fa-shopping-cart"></i> Pengeluaran
+                </a>
+                <a href="#" class="menu-item" data-target="report">
+                    <i class="fas fa-file-alt"></i> Report
+                </a>
+                <a href="#" class="menu-item" data-target="grafik">
+                    <i class="fas fa-chart-pie"></i> Grafik 3D
+                </a>
+                <a href="#" class="menu-item" data-target="profile">
+                    <i class="fas fa-user-edit"></i> Profil
+                </a>
+
+            </nav>
+            <div class="logout-section">
+                <button id="logoutBtn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Header -->
+            <header class="content-header">
+                <h1>Dashboard Keuangan</h1>
+                <div class="date-range">
+                    <input type="date" id="startDate">
+                    <span>s/d</span>
+                    <input type="date" id="endDate">
+                    <button id="filterBtn" class="btn-filter">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    <button id="resetFilterBtn" class="btn-secondary">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card card-income">
+                    <div class="card-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Pemasukan</h3>
+                        <p id="totalPemasukan">Rp 0</p>
+                    </div>
+                </div>
+                
+                <div class="card card-expense">
+                    <div class="card-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Pengeluaran</h3>
+                        <p id="totalPengeluaran">Rp 0</p>
+                    </div>
+                </div>
+                
+                <div class="card card-balance">
+                    <div class="card-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Saldo</h3>
+                        <p id="saldo">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Sections -->
+            <div class="content-sections">
+                <!-- Dashboard (Default) -->
+                <section id="dashboardSection" class="content-section active">
+                    <div class="section-header">
+                        <h2><i class="fas fa-tachometer-alt"></i> Ringkasan Keuangan</h2>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-chart-bar"></i> Grafik Bulanan</h3>
+                            <div class="chart-container">
+                                <canvas id="monthlyChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-clock"></i> Transaksi Terbaru</h3>
+                            <div class="recent-transactions">
+                                <table id="recentTransactionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal</th>
+                                            <th>Kategori</th>
+                                            <th>Nominal</th>
+                                            <th>Tipe</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data akan diisi oleh JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Pemasukan Section -->
+                <section id="pemasukanSection" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-money-bill-wave"></i> Input Pemasukan</h2>
+                    </div>
+                    
+                    <form id="pemasukanForm" class="transaction-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pemasukanNominal">Nominal (Rp)</label>
+                                <input type="number" id="pemasukanNominal" required min="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pemasukanKategori">Kategori</label>
+                                <select id="pemasukanKategori" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <option value="Gaji">Gaji</option>
+                                    <option value="Bonus">Bonus</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="Investasi">Investasi</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pemasukanTanggal">Tanggal</label>
+                                <input type="date" id="pemasukanTanggal" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pemasukanKeterangan">Keterangan</label>
+                                <input type="text" id="pemasukanKeterangan" placeholder="Keterangan (opsional)">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-plus-circle"></i> Tambah Pemasukan
+                        </button>
+                    </form>
+                    
+                    <div class="transaction-list">
+                        <h3><i class="fas fa-list"></i> Daftar Pemasukan</h3>
+                        <table id="pemasukanTable">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori</th>
+                                    <th>Nominal</th>
+                                    <th>Keterangan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- Pengeluaran Section -->
+                <section id="pengeluaranSection" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-shopping-cart"></i> Input Pengeluaran</h2>
+                    </div>
+                    
+                    <form id="pengeluaranForm" class="transaction-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pengeluaranNominal">Nominal (Rp)</label>
+                                <input type="number" id="pengeluaranNominal" required min="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pengeluaranKategori">Kategori</label>
+                                <select id="pengeluaranKategori" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <option value="Makanan">Makanan</option>
+                                    <option value="Transportasi">Transportasi</option>
+                                    <option value="Sewa Rumah">Sewa Rumah</option>
+                                    <option value="Hiburan">Hiburan</option>
+                                    <option value="Kesehatan">Kesehatan</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pengeluaranTanggal">Tanggal</label>
+                                <input type="date" id="pengeluaranTanggal" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pengeluaranKeterangan">Keterangan</label>
+                                <input type="text" id="pengeluaranKeterangan" placeholder="Keterangan (opsional)">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-minus-circle"></i> Tambah Pengeluaran
+                        </button>
+                    </form>
+                    
+                    <div class="transaction-list">
+                        <h3><i class="fas fa-list"></i> Daftar Pengeluaran</h3>
+                        <table id="pengeluaranTable">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori</th>
+                                    <th>Nominal</th>
+                                    <th>Keterangan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- Report Section -->
+                <section id="reportSection" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-file-alt"></i> Laporan Transaksi</h2>
+                        <div class="report-actions">
+                            <button id="printReportBtn" class="btn-secondary">
+                                <i class="fas fa-print"></i> Cetak
+                            </button>
+                            <button id="exportReportBtn" class="btn-secondary">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="report-controls">
+                        <div class="filter-options">
+                            <label for="reportTypeFilter">Tipe Transaksi:</label>
+                            <select id="reportTypeFilter">
+                                <option value="semua">Semua</option>
+                                <option value="pemasukan">Pemasukan</option>
+                                <option value="pengeluaran">Pengeluaran</option>
+                            </select>
+                            
+                            <label for="reportCategoryFilter">Kategori:</label>
+                            <select id="reportCategoryFilter">
+                                <option value="semua">Semua Kategori</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="report-table-container">
+                        <table id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Tipe</th>
+                                    <th>Kategori</th>
+                                    <th>Nominal</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="report-summary">
+                        <div class="summary-item">
+                            <span>Total Transaksi:</span>
+                            <strong id="totalTransaksi">0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Total Pemasukan:</span>
+                            <strong id="reportTotalPemasukan">Rp 0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Total Pengeluaran:</span>
+                            <strong id="reportTotalPengeluaran">Rp 0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Saldo Bersih:</span>
+                            <strong id="reportSaldo">Rp 0</strong>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Grafik 3D Section -->
+                <section id="grafikSection" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-pie"></i> Visualisasi Grafik 3D</h2>
+                        <div class="chart-controls">
+                            <label for="chartYear">Tahun:</label>
+                            <select id="chartYear">
+                                <!-- Tahun akan diisi oleh JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-3d-container">
+                        <div class="chart-row">
+                            <div class="chart-card">
+                                <h3><i class="fas fa-chart-pie"></i> Pemasukan vs Pengeluaran (3D Pie)</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="pie3dChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h3><i class="fas fa-chart-bar"></i> Tren Bulanan (3D Bar)</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="bar3dChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-row">
+                            <div class="chart-card full-width">
+                                <h3><i class="fas fa-chart-line"></i> Perbandingan Pemasukan vs Pengeluaran</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="comparisonChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-info">
+                            <div class="info-card">
+                                <h4><i class="fas fa-lightbulb"></i> Interpretasi Grafik</h4>
+                                <p id="chartInterpretation">Analisis akan muncul di sini setelah data dimuat.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section> 
+                
+                 <!-- Edit Profile -->
+               <section id="profileSection" class="content-section">
+    <div class="section-header">
+        <h2><i class="fas fa-user-edit"></i> Edit Profil</h2>
+    </div>
+
+    <div class="profile-container">
+        <div class="profile-avatar" id="avatarWrapper">
+            <img id="profileAvatarPreview" src="avatar-default.png" alt="Avatar">
+
+            <div class="avatar-overlay">
+                <span id="changePhoto">Ganti Foto</span>
+                <span id="removePhoto">Hapus Foto</span>
+            </div>
+
+            <input type="file" id="profileAvatarInput" accept="image/*" hidden>
+        </div>
+
+        <form id="profileForm" class="profile-form">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="profileUsername">
+            </div>
+
+            <div class="form-group password-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" required>
+                        <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+            
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Simpan Perubahan
+            </button>
+        </form>
+    </div>
+</section>
+            </div>
+        </main>
+    </div>
+    <!-- Modal for Edit Transaction -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Transaksi</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <input type="hidden" id="editTipe">
+                    
+                    <div class="form-group">
+                        <label for="editNominal">Nominal (Rp)</label>
+                        <input type="number" id="editNominal" required min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editKategori">Kategori</label>
+                        <select id="editKategori" required>
+                            <!-- Options will be populated based on transaction type -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editTanggal">Tanggal</label>
+                        <input type="date" id="editTanggal" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editKeterangan">Keterangan</label>
+                        <input type="text" id="editKeterangan">
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                        <button type="button" class="btn-secondary close-modal">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/script.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
